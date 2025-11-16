@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>なんちゃってファントム・インク</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        #reset-container {
+            width: 100%;
+            max-width: 900px;
+            margin-bottom: 15px;
+            text-align: right;
+        }
+
+        #reset-button {
+            background-color: #f44336;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+
+        #reset-button:hover {
+            background-color: #d32f2f;
+        }
+
+        h1, h2 {
+            color: #1a237e;
+            border-bottom: 2px solid #1a237e;
+            padding-bottom: 5px;
+        }
+
+        #game-container {
+            width: 100%;
+            max-width: 900px;
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        #hand {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            min-height: 120px;
+        }
+
+        .card {
+            width: 150px;
+            height: 100px;
+            padding: 10px;
+            border: 2px solid #cccccc;
+            border-radius: 8px;
+            background-color: #fff;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            /* ★変更点: レイアウト計算の基準を枠線内に変更 */
+            box-sizing: border-box; 
+        }
+        
+        .card hr {
+            width: 80%;
+            border: none;
+            border-top: 1px solid #ddd;
+            margin: 5px 0; /* 少し余白を調整 */
+        }
+
+        /* ★追加点: カード内のカテゴリ部分のスタイル */
+        .card-category {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        /* ★追加点: カード内の質問文のスタイル */
+        .card-question {
+            font-size: 12.5px; /* 文字サイズを少し小さく */
+            line-height: 1.3;  /* 行間を詰める */
+            /* 長い単語でも折り返すように設定 */
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+
+        .card:hover {
+            border-color: #3f51b5;
+            transform: translateY(-5px);
+        }
+
+        .card.selected {
+            border-color: #ff4081;
+            background-color: #ffe4e1;
+            transform: translateY(-5px);
+            box-shadow: 0 4px 8px rgba(255, 64, 129, 0.3);
+        }
+        
+        #actions {
+            text-align: center;
+            margin-top: 20px;
+            padding: 10px;
+            min-height: 50px;
+        }
+        
+        .choice-container {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            background-color: #fafafa;
+            text-align: left;
+        }
+
+        .choice-text {
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 16px;
+            line-height: 1.6;
+            font-weight: bold;
+        }
+
+        #actions .decide-btn {
+            background-color: #3f51b5;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+            transition: background-color 0.2s;
+        }
+        
+        #actions .decide-btn:hover {
+            background-color: #303f9f;
+        }
+
+        #actions .copy-btn {
+            background-color: #00796b;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            width: 80%;
+            max-width: 400px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            transition: background-color 0.2s;
+        }
+        #actions .copy-btn:hover {
+            background-color: #004d40;
+        }
+
+        #decision-section, #discard-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+        }
+
+        #decision-list-items, #discard-list-items {
+            list-style-type: decimal;
+            padding-left: 20px;
+        }
+
+        #decision-list-items li {
+            background-color: #e8eaf6;
+            margin-bottom: 8px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        #discard-list-items li {
+            background-color: #f5f5f5;
+            color: #757575;
+            margin-bottom: 8px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        
+        #deck-info {
+            margin-top: 20px;
+            text-align: center;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="reset-container">
+        <button id="reset-button">ゲームをリセット</button>
+    </div>
+
+    <div id="game-container">
+        <h1>なんちゃってファントム・インク</h1>
+        
+        <h2>あなたの手札 (7枚)</h2>
+        <p>手札から2枚のカードを選択してください。</p>
+        <div id="hand"></div>
+        
+        <div id="actions"></div>
+
+        <div id="decision-section">
+            <h2>決定した質問カード一覧</h2>
+            <ul id="decision-list-items"></ul>
+        </div>
+
+        <div id="discard-section">
+            <h2>捨てたカード一覧</h2>
+            <ul id="discard-list-items"></ul>
+        </div>
+        
+        <div id="deck-info">
+            山札の残り: <span id="deck-count">0</span>枚
+        </div>
+    </div>
+
+    <script>
+        // ▼ 質問リスト
+        const allQuestions = [
+            "服装: あなたは、それを使用するとき、どんな服を着ますか？",
+            "学問分野: それは、どんな学問分野で研究されていますか？",
+            "色: それは、何色をしていますか？",
+            "連想: それを聞いたとき、最初に頭に浮かぶ単語は何ですか？",
+            "事故: それは、どんな事故やケガを引き起こしますか？",
+            "形容詞: それを最もよく表す形容詞は何ですか？",
+            "体の部位: あなたがそれを使用するとき、体のどの部分を用いて使用しますか？",
+            "ブランド: それの、一般的なブランド名には何がありますか？",
+            "影響: それは、周囲の物にどのような影響を与えますか？",
+            "年代: どの年代の人たちが、それを一番好きそうですか？",
+            "埋める: それを、土の中に1年間埋めておいたら、何が起きますか？",
+            "入手場所: あなたがそれを購入したり、手に入れられる場所はどんなところですか？",
+            "動物: それを、もし動物に例えるとしたら、何ですか？",
+            "季節: それは、主にどんな季節に使用されますか？",
+            "概念: それは、どんな概念と関連性がありますか？",
+            "使用理由: あなたがそれを使用する理由は何ですか？",
+            "有名人: それを所有する、あるいは使っている有名人にはどんな人がいますか？",
+            "儀式: それは、どんな儀式でよくみられますか？",
+            "変化: それを変えることができるものは何ですか？",
+            "キャラクター: それを持っているか、使用する、空想上の人物は誰ですか？",
+            "都市: それは、どの都市と最も関連性がありますか？",
+            "価格: それに値段をつけるとしたら、どんな物と同じくらいの値段になると思いますか？",
+            "国: それは、どの国と最も関連性がありますか？",
+            "創造: それは、どのように作られますか？",
+            "作り手: それはどんな人間、あるいは何によって作られますか？",
+            "危険性: それと同じくらい危険な物は、何ですか？",
+            "破壊方法: それを破壊するとき、あなたは何を使用しますか？",
+            "嫌う: それを嫌う人は、どんな人ですか？",
+            "落下音: それを落としたら、どんな音がしますか？",
+            "食品名: それを食べ物に例えるとしたら、何ですか？",
+            "使用頻度: あなたは、どのくらいの頻度でそれを使用しますか？",
+            "食べる: あなたがそれを食べたとしたら、何が起こりますか？",
+            "お気に入り: それの中で、あなたが特にお気に入りの種類は何ですか？",
+            "好きな食べ物: もしそれに好きな食べ物があるとしたら、何になりますか？",
+            "使用感: それを使用したあと、あなたはどんな気持ちになりますか？",
+            "ゲーム: それが登場するゲームタイトルには何があると思いますか？",
+            "ジャンル: それが登場する可能性が最も高い映画や書籍のジャンルは何ですか？",
+            "贈り物: それを贈り物として受け取ったら、あなたはどう感じますか？",
+            "ギリシャの神: それは、どの古代ギリシャ・ローマの神と最も関連性がありますか？",
+            "生息地: どの生息地で、あなたがそれを見かける可能性が最も高いと思いますか？",
+            "争奪戦: それをめぐって人々が争うとしたら、原因は何になると思いますか？",
+            "廃棄: それが、死んだり、壊れたり、使用できなくなったときは、どこに移されますか？",
+            "ウソ: 相手チームをまどわすため、それとは関連性がないものを答えてください。",
+            "楽器: もしそれを楽器に例えるとしたら、何ですか？",
+            "歴史上の人物: それを持っていたか、あるいは使用した歴史上の人物は誰ですか？",
+            "半分: それを半分だけ持っているとしたら、あなたはどうしますか？",
+            "作り出す: それを使って、あなたは何を作ることができますか？",
+            "素材: それは、何でできていますか？",
+            "内部: それの中には、何が入っていますか？",
+            "誤用: それの間違った使用法は何ですか？",
+            "人生: あなたの人生において、それを最も有用であると感じるのは、どの時点ですか？",
+            "持ち上げる: それを持ち上げられるのは誰、あるいは何ですか？",
+            "家の中: それが家の中にあるとしたら、どこにあると思いますか？",
+            "祝日: それは、どんな祝日と最も関連性がありますか？",
+            "好み: このテーブルに座っている人のうち、それを最も好きそうなのは誰だと思いますか？",
+            "場所: それは、どこで見つけられますか？",
+            "メディアへの登場: それは、どんな本や映画、あるいはテレビ番組に登場しますか？",
+            "移動: それは、どんな方法で移動しますか？",
+            "ガマン: あなたは、それをどうやってガマンしますか？",
+            "持続性: それを放置しておいたら、どれくらいもちますか？",
+            "気分: それによって、あなたはどんな気分になりますか？",
+            "最も近い場所: それが一番近くにある場所はどこだと思いますか？",
+            "必要なもの: それを使用するために、何が必要ですか？",
+            "あだ名: それに「あだ名」をつけるとしたら、何にしますか？",
+            "使用音: それを使用したとき、どんな音がしますか？",
+            "意見: あなたは、それについて、個人的にどのように思っていますか？",
+            "反対語: それと反対、あるいは敵対するものは何ですか？",
+            "パーティー: それは、何をテーマにしたパーティーが一番似つかわしいですか？",
+            "動力源: それは、何を動力源としていますか？",
+            "問題解決: それは、どんな問題を解決できますか？",
+            "職業: それを仕事に使用するのは、どんな職業の人ですか？",
+            "反応: それが丘から突き落とされたら、どんな反応をすると思いますか？",
+            "形状: それにはどんな幾何学的な形状が含まれていますか？",
+            "類似物: それに似ているものは何ですか？",
+            "雨: それが雨の中に放置されたら、どうなると思いますか？",
+            "地域: どの大陸、あるいは地域において、最もそれを目にしますか？",
+            "大きさ: それと同じくらいの大きさの物には、何がありますか？",
+            "ニオイ: それのニオイは、何に似ていますか？",
+            "レストラン: それを最も提供しそうなのは、どんなレストランですか？",
+            "授業: それについて、あなたはどんな授業で習うと思いますか？",
+            "科学: どんな科学分野で、それを研究していますか？",
+            "擬態語/擬音語: それは、どんな擬態語や擬音語を発すると思いますか？",
+            "お店: それは、どんなお店で見つけられますか？",
+            "物語: それは、どんなおとぎ話や童話に一番登場しそうですか？",
+            "水没: それを水中に沈めたとしたら、何が起きますか？",
+            "重さ: それの重さは、他のどんなものと同じくらいですか？",
+            "武器: それを武器にするなら、あなたはどのように使用しますか？",
+            "ツアー: それを最も目にする機会があるのは、どんなツアーだと思いますか？",
+            "使用者: それを、持っていたり、使用するのは、どんな人たちですか？",
+            "バラエティー: それに含まれる品種、もしくは種類には、何がありますか？",
+            "入れ物: あなたは、それをどんな物に収納しますか？",
+            "第二の素材: それの副成分は、何ですか？",
+            "運搬: それは、どんな方法で運びますか？",
+            "用途: それは、何の目的で使用されますか？",
+            "使用場所: あなたは、それをどんな場所で使用しますか？",
+            "不適合素材: それの材料として、ふさしくない素材は何ですか？",
+            "貯蔵場所: それは、どこに貯蔵されていますか？",
+            "超能力: それは、どんな超能力を望んでいると思いますか？",
+            "肌ざわり: それに触れたとき、どんな感触がしますか？",
+            "時間: それを使うとしたら、一日のうちのどんな時間ですか？",
+            "スーパーヒーロー: それは、どのスーパーヒーローと最も関連性がありますか？",
+            "味: それは、何の味に近いですか？"
+        ];
+        // ▲ 質問リスト
+
+        let deck = [];
+        let hand = [];
+        let selectedCards = [];
+
+        const resetButton = document.getElementById('reset-button');
+        const handElement = document.getElementById('hand');
+        const decisionListElement = document.getElementById('decision-list-items');
+        const discardListElement = document.getElementById('discard-list-items');
+        const actionsElement = document.getElementById('actions');
+        const deckCountElement = document.getElementById('deck-count');
+
+        function startGame() {
+            decisionListElement.innerHTML = '';
+            discardListElement.innerHTML = '';
+            actionsElement.innerHTML = '';
+            selectedCards = [];
+            
+            deck = [...allQuestions];
+            shuffle(deck);
+            hand = drawCards(7);
+            updateDeckCount();
+            renderHand();
+        }
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function drawCards(count) {
+            const drawnCards = [];
+            for (let i = 0; i < count; i++) {
+                if (deck.length > 0) {
+                    drawnCards.push(deck.pop());
+                }
+            }
+            return drawnCards;
+        }
+
+        function renderHand() {
+            handElement.innerHTML = '';
+            hand.forEach(cardText => {
+                const cardElement = document.createElement('div');
+                cardElement.classList.add('card');
+
+                // ★変更点: テキストを":"で分割し、spanで囲んでクラスを適用
+                const parts = cardText.split(':');
+                if (parts.length === 2) {
+                    cardElement.innerHTML = `<span class="card-category">${parts[0]}</span><hr><span class="card-question">${parts[1].trim()}</span>`;
+                } else {
+                    cardElement.textContent = cardText;
+                }
+                
+                cardElement.addEventListener('click', () => handleCardClick(cardText, cardElement));
+                handElement.appendChild(cardElement);
+            });
+        }
+
+        function handleCardClick(cardText, cardElement) {
+            const selectedIndex = selectedCards.findIndex(c => c.text === cardText);
+
+            if (selectedIndex > -1) {
+                selectedCards.splice(selectedIndex, 1);
+                cardElement.classList.remove('selected');
+            } else {
+                if (selectedCards.length < 2) {
+                    selectedCards.push({ text: cardText, element: cardElement });
+                    cardElement.classList.add('selected');
+                }
+            }
+            
+            if (selectedCards.length === 2) {
+                renderActions();
+            } else {
+                actionsElement.innerHTML = '';
+            }
+        }
+        
+        function renderActions() {
+            actionsElement.innerHTML = '';
+            const [card1, card2] = selectedCards;
+            
+            const message = document.createElement('p');
+            message.textContent = 'どちらの質問を決定しますか？';
+            
+            const copyButton = document.createElement('button');
+            copyButton.classList.add('copy-btn');
+            copyButton.textContent = '両方の質問(A/B)をコピー';
+            
+            copyButton.addEventListener('click', () => {
+                const combinedText = `A. ${card1.text}\n\nB. ${card2.text}`;
+
+                const showSuccessMessage = () => {
+                    const originalText = copyButton.textContent;
+                    copyButton.textContent = 'コピーしました！';
+                    copyButton.disabled = true;
+                    setTimeout(() => {
+                        copyButton.textContent = originalText;
+                        copyButton.disabled = false;
+                    }, 2000);
+                };
+
+                const fallbackCopy = (text) => {
+                    const textArea = document.createElement("textarea");
+                    textArea.value = text;
+                    textArea.style.position = "fixed";
+                    textArea.style.top = "-9999px";
+                    textArea.style.left = "-9999px";
+                    document.body.appendChild(textArea);
+                    const isIOs = navigator.userAgent.match(/ipad|iphone/i);
+                    if (isIOs) {
+                        const range = document.createRange();
+                        range.selectNodeContents(textArea);
+                        const selection = window.getSelection();
+                        selection.removeAllRanges();
+                        selection.addRange(range);
+                        textArea.setSelectionRange(0, 999999);
+                    } else {
+                        textArea.select();
+                    }
+                    try {
+                        const successful = document.execCommand('copy');
+                        if (successful) {
+                            showSuccessMessage();
+                        } else {
+                            alert('コピーに失敗しました。');
+                        }
+                    } catch (err) {
+                        console.error('フォールバックコピーに失敗しました', err);
+                        alert('コピーに失敗しました。');
+                    }
+                    document.body.removeChild(textArea);
+                };
+
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(combinedText).then(showSuccessMessage).catch(() => {
+                        fallbackCopy(combinedText);
+                    });
+                } else {
+                    fallbackCopy(combinedText);
+                }
+            });
+            
+            const createChoiceElement = (label, decisionCard, discardedCard) => {
+                const container = document.createElement('div');
+                container.classList.add('choice-container');
+
+                const text = document.createElement('p');
+                text.classList.add('choice-text');
+                text.textContent = `${label}. ${decisionCard.text}`;
+                
+                const decideButton = document.createElement('button');
+                decideButton.classList.add('decide-btn');
+                decideButton.textContent = `「${label}」を決定`;
+                decideButton.addEventListener('click', () => executeAction(decisionCard.text, discardedCard.text));
+
+                container.appendChild(text);
+                container.appendChild(decideButton);
+                return container;
+            };
+
+            actionsElement.appendChild(copyButton);
+            actionsElement.appendChild(message);
+            actionsElement.appendChild(createChoiceElement('A', card1, card2));
+            actionsElement.appendChild(createChoiceElement('B', card2, card1));
+        }
+
+        function executeAction(decisionCard, discardedCard) {
+            addToDecisionList(decisionCard);
+            addToDiscardList(discardedCard);
+
+            hand = hand.filter(card => card !== decisionCard && card !== discardedCard);
+            
+            const newCards = drawCards(2);
+            hand.push(...newCards);
+            
+            selectedCards = [];
+            actionsElement.innerHTML = '';
+            
+            updateDeckCount();
+            renderHand();
+        }
+        
+        function addToDecisionList(cardText) {
+            const listItem = document.createElement('li');
+            listItem.textContent = cardText;
+            decisionListElement.appendChild(listItem);
+        }
+
+        function addToDiscardList(cardText) {
+            const listItem = document.createElement('li');
+            listItem.textContent = cardText;
+            discardListElement.appendChild(listItem);
+        }
+
+        function updateDeckCount() {
+            deckCountElement.textContent = deck.length;
+        }
+
+        resetButton.addEventListener('click', () => {
+            if (confirm('現在のゲームをリセットして、新しく開始しますか？')) {
+                startGame();
+            }
+        });
+
+        // ゲーム開始
+        startGame();
+    </script>
+
+</body>
+</html>
